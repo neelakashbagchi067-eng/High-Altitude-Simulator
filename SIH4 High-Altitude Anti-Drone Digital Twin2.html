@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>SIH4 (26050) — High-Altitude Anti-Drone Digital Twin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>"/>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:#0b1120;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;overflow-x:hidden;
+background-image:linear-gradient(to right,rgba(30,41,59,.35) 1px,transparent 1px),linear-gradient(to bottom,rgba(30,41,59,.35) 1px,transparent 1px);background-size:32px 32px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.card{background:linear-gradient(180deg,rgba(17,26,46,.92),rgba(11,17,32,.96));border:1px solid rgba(51,65,85,.7);border-radius:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:#1e293b;border-radius:9999px;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#06b6d4;border:2px solid #0b1120;cursor:pointer}
+.tab-on{background:rgba(6,182,212,.15);border-color:#06b6d4!important;color:#22d3ee!important}
+.seg-on{background:rgba(6,182,212,.2);color:#67e8f9;border-color:#06b6d4}
+canvas{width:100%;height:100%;display:block}
+.cv{position:relative;border:1px solid #1e293b;border-radius:10px;background:#070b14;overflow:hidden}
+.b-ok{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)}
+.b-warn{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.b-bad{background:rgba(244,63,94,.2);color:#fda4af;border:1px solid rgba(244,63,94,.4)}
+.bdg{padding:1px 6px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase}
+.kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-40 bg-[#070b14]/95 backdrop-blur border-b border-slate-800">
+<div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5">
+<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2">
+<div>
+<div class="flex flex-wrap gap-2"><span class="bdg b-ok" style="background:rgba(6,182,212,.15);color:#67e8f9;border-color:rgba(6,182,212,.4)">SIH4 • ID 26050</span><span class="bdg b-warn">Ladakh 4,500 m Digital Twin</span></div>
+<h1 class="text-sm sm:text-base font-bold text-white mt-1">High-Altitude Anti-Drone Performance Optimization &amp; Robust Design</h1>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<div class="flex p-1 rounded-xl bg-slate-900 border border-slate-700">
+<button id="m-un" class="px-3 py-1.5 rounded-lg text-xs font-bold">🔴 UNOPTIMIZED BASELINE</button>
+<button id="m-op" class="px-3 py-1.5 rounded-lg text-xs font-bold">🟢 ADAPTIVE SIH4 OPTIMIZED</button>
+</div>
+<span id="partial" class="hidden bdg b-warn mono" style="font-size:11px;padding:4px 8px">PARTIAL MITIGATION</span>
+<button id="rail-btn" class="lg:hidden px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-300">Controls</button>
+</div></div>
+<div class="mt-2 pt-2 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+<span class="kl shrink-0">Scenarios:</span>
+<button data-p="sea" class="pre shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60">1. Sea Level (0m, 25°C)</button>
+<button data-p="leh" class="pre shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60">2. Leh Winter (3,500m, -15°C)</button>
+<button data-p="cold" class="pre shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60">3. Severe Cold-Soak (4,500m, -40°C, 12m/s)</button>
+<button data-p="sum" class="pre shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60">4. Summer Noon (4,500m, 20°C, 1047 W/m²)</button>
+<button data-p="ridge" class="pre shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60">5. Extreme Ridge (6,000m, -35°C)</button>
+</div></div>
+</header>
+
+<section class="max-w-[1680px] mx-auto px-3 sm:px-5 pt-3">
+<div id="kpis" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+</section>
+
+<div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-3.5 flex flex-col lg:flex-row gap-3.5 items-start">
+<aside id="rail" class="hidden lg:block w-full lg:w-[300px] shrink-0 space-y-3 lg:sticky lg:top-[120px]">
+<div class="card p-3.5 space-y-3">
+<h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300 border-b border-slate-800 pb-2">Environment Controls</h2>
+<div id="sliders" class="space-y-3"></div>
+<div class="bg-[#070b14] border border-slate-800 rounded-lg p-2.5 grid grid-cols-2 gap-1.5 text-[11px] mono">
+<div><span class="text-slate-500">T_sky:</span> <span id="a-sky"></span></div><div><span class="text-slate-500">k_air:</span> <span id="a-k"></span></div>
+<div><span class="text-slate-500">ν(1e-5):</span> <span id="a-nu"></span></div><div><span class="text-slate-500">q_wind:</span> <span id="a-q"></span></div></div>
+</div>
+<div class="card p-3.5 space-y-2">
+<h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300 border-b border-slate-800 pb-2">Adaptive Mitigations</h2>
+<div id="mits" class="space-y-2 text-xs"></div>
+</div>
+</aside>
+
+<main class="flex-1 min-w-0 w-full space-y-3.5">
+<nav class="card p-1.5 flex gap-1.5 overflow-x-auto" id="tabs">
+<button data-t="1" class="tb shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold border border-transparent text-slate-400">1. Tactical Engagement &amp; EO Gimbal</button>
+<button data-t="2" class="tb shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold border border-transparent text-slate-400">2. 24h Day-Night Transient</button>
+<button data-t="3" class="tb shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold border border-transparent text-slate-400">3. Thermal, Fins &amp; RK4 Check</button>
+<button data-t="4" class="tb shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold border border-transparent text-slate-400">4. Cold Mechanics &amp; Paschen HV</button>
+<button data-t="5" class="tb shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold border border-transparent text-slate-400">5. Adaptive Scorecard &amp; Viva Equations</button>
+</nav>
+
+<section id="t1" class="tp space-y-3.5">
+<div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+<div class="flex gap-2">
+<button id="launch" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#070b14] font-bold text-xs">+ Launch Drone Wave</button>
+<button id="pause" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">Pause</button>
+<button id="reset" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">Reset Arena</button></div>
+<div class="flex flex-wrap gap-2 text-xs mono">
+<span class="bdg b-ok" style="font-size:12px;padding:4px 8px">Neutralized: <b id="s-n">0</b></span>
+<span class="bdg b-bad" style="font-size:12px;padding:4px 8px">Breaches: <b id="s-b">0</b></span>
+<span class="bdg" style="font-size:12px;padding:4px 8px;background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.35)">R_max: <b>5.0 km</b></span></div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+<div class="xl:col-span-7 card p-3.5 space-y-2">
+<h3 class="text-sm font-bold text-white">Radar Detection, Tracker &amp; Interceptor Arena</h3>
+<p class="text-[11px] text-slate-400">p_d = p_d0·[1−(r/R_max)⁴] • engage at 3.5 km • breach at 0.45 km • kill probability tied to Mission Readiness</p>
+<div class="cv h-[380px]"><canvas id="c-radar"></canvas></div>
+<div class="text-[11px] text-slate-300 font-semibold">Target range vs time r_i(t)</div>
+<div class="cv h-[130px]"><canvas id="c-rng"></canvas></div>
+</div>
+<div class="xl:col-span-5 card p-3.5 space-y-2">
+<h3 class="text-sm font-bold text-white">EO Gimbal Micro-Radian Reticle</h3>
+<p class="text-[11px] text-slate-400">Boresight error at <span id="eo-r" class="text-cyan-300 mono"></span>: thermo-elastic drift + wind jitter</p>
+<div class="cv h-[380px]"><canvas id="c-gim"></canvas></div>
+<div class="grid grid-cols-2 gap-2 text-[11px] mono">
+<div class="p-2 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-500 text-[10px]">UNCOMPENSATED</div><div id="eo-u" class="text-rose-400 font-bold"></div></div>
+<div class="p-2 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-500 text-[10px]">ACTIVE RESIDUAL</div><div id="eo-a" class="text-emerald-400 font-bold"></div></div></div>
+<div id="log" class="h-[80px] overflow-y-auto rounded-lg bg-[#070b14] border border-slate-800 p-2 mono text-[10px] text-slate-400 space-y-1"><div>[SYS] Digital twin initialised.</div></div>
+</div></div>
+</section>
+
+<section id="t2" class="tp hidden space-y-3.5">
+<div class="card p-3.5 space-y-3">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+<div class="flex flex-wrap gap-1.5">
+<button data-m="summer" class="t2m px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800/80">Summer Continuous (4,500m)</button>
+<button data-m="winter" class="t2m px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800/80">Winter Cold-Soak &amp; Start-Up</button>
+<button data-m="sens" class="t2m px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800/80">Wind Sensitivity</button></div>
+<div class="flex items-center gap-3 bg-[#070b14] px-3 py-1.5 rounded-lg border border-slate-800">
+<span class="text-xs text-slate-400">Solar time:</span><input id="hr" type="range" min="0" max="24" step="0.25" value="14.5" class="w-40"/><span id="hr-v" class="mono font-bold text-amber-300 w-12 text-right">14:30</span></div></div>
+<div id="t2tel" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-[11px] mono"></div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white mb-2">Coupled Thermal Transient [°C]</h3><div class="cv h-[290px]"><canvas id="c-a"></canvas></div></div>
+<div class="card p-3.5"><h3 id="t2b" class="text-sm font-bold text-white mb-2">Heat Flow Balance [W]</h3><div class="cv h-[290px]"><canvas id="c-b"></canvas></div></div>
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white mb-2">RF Amplifier: Natural vs Proportional Fan [°C]</h3><div class="cv h-[260px]"><canvas id="c-c"></canvas></div></div>
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white mb-2">Proportional Fan Speed [%] &amp; Power [mW]</h3><div class="cv h-[260px]"><canvas id="c-d"></canvas></div></div>
+</div>
+</section>
+
+<section id="t3" class="tp hidden space-y-3.5">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white">Fin Thickness Optimizer</h3><p class="text-[11px] text-slate-400 mb-2">Heat-sink thermal resistance R_th vs fin thickness at current altitude, wind &amp; temperature. Fin η = tanh(mL)/(mL), m = √(2h/kt).</p><div class="cv h-[300px]"><canvas id="c-fin"></canvas></div><div id="fin-out" class="mono text-[11px] text-slate-300 mt-2"></div></div>
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white">RK4 Solver Verification</h3><p class="text-[11px] text-slate-400 mb-2">First-order thermal node dT/dt=(T∞−T)/τ stepped with RK4 (Δt = 600 s) vs exact solution.</p><div class="cv h-[300px]"><canvas id="c-rk"></canvas></div><div id="rk-out" class="mono text-[11px] text-slate-300 mt-2"></div></div>
+</div></section>
+
+<section id="t4" class="tp hidden space-y-3.5">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white">Cold-Soak Cable Torque vs Temperature</h3><p class="text-[11px] text-slate-400 mb-2">Torque multiplier ≈ exp[0.0166(20−T)] on 0.72 N·m nominal; silicone cable + DOB cuts it to 40%.</p><div class="cv h-[300px]"><canvas id="c-cab"></canvas></div></div>
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white">Paschen Breakdown Voltage vs Altitude</h3><p class="text-[11px] text-slate-400 mb-2">V_b = B·pd / [ln(A·pd) − ln(ln(1+1/γ))], A=15, B=365, γ=0.01, gap 9 mm.</p><div class="cv h-[300px]"><canvas id="c-pas"></canvas></div></div>
+</div>
+<div id="t4out" class="card p-3.5 mono text-[11px] text-slate-300"></div>
+</section>
+
+<section id="t5" class="tp hidden space-y-3.5">
+<div class="card p-3.5 overflow-x-auto"><h3 class="text-sm font-bold text-white mb-2">Adaptive Scorecard — current environment</h3><table class="w-full text-xs mono" id="score"></table></div>
+<div class="card p-3.5"><h3 class="text-sm font-bold text-white mb-2">Viva Equation Sheet</h3>
+<div class="grid md:grid-cols-2 gap-2 text-[12px] mono text-slate-300">
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">ISA:</b> T = 288.15 − 0.0065h; P = 101.325(T/288.15)^5.2559 kPa; ρ = P/(R·T_amb)</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Convection:</b> h ∝ √(V·ρ/ρ₀); T_RF = T_a + 0.02·G + P_d/(h·A)</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Pointing drift:</b> θ = 80.6 µrad/K · |T_g − 20|; miss = θ·R</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Cable torque:</b> τ = τ₀·exp[0.0166(20 − T)]</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Paschen:</b> V_b = B·pd / [ln(A·pd) − ln ln(1+1/γ)]</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Fan law:</b> P_fan ∝ (V/V_max)³(ρ/ρ₀)</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Radar:</b> p_d = p_d0[1 − (r/R_max)⁴]</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Proportional Navigation:</b> a = N·(ω × v_I)</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">RK4:</b> y₊ = y + (Δt/6)(k₁+2k₂+2k₃+k₄)</div>
+<div class="p-2 rounded bg-[#070b14] border border-slate-800"><b class="text-cyan-300">Fan control:</b> f = clamp[(T − 45)/(65 − 45), 0, 1]</div>
+</div></div>
+</section>
+</main></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S={alt:4500,temp:-40,wind:12,solar:250,range:4};
+const MIT={thermalFan:1,preHeater:1,driftComp:1,cableDOB:1,hvHardening:1,adaptiveTrack:1};
+const MN={thermalFan:['1. 11mm Fins + 12 L/s Prop Fan','T_on=45°C, T_full=65°C'],preHeater:['2. Cold-Soak Pre-Heater','Warm-up above -20°C gimbal min'],driftComp:['3. Drift Feed-Forward Comp.','Cancels ~80.6 µrad/K drift'],cableDOB:['4. Cold-Flex Cable & DOB','Silicone routing + torque observer'],hvHardening:['5. HV ×1.76 IEC Hardening','Conformal coat + pressurised gap'],adaptiveTrack:['6. Adaptive α-β & PN Gain','Wind-aware tracking & guidance']};
+const SL=[['alt','Altitude',0,6000,100,'m','text-cyan-300'],['temp','Ambient Temp',-40,35,1,'°C','text-cyan-300'],['wind','Wind Speed',0,20,.5,'m/s','text-cyan-300'],['solar','Solar Irradiance',0,1200,10,'W/m²','text-amber-300'],['range','Target Range',1,6,.2,'km','text-emerald-300']];
+const PRE={sea:[0,25,3,600,4],leh:[3500,-15,6,300,4],cold:[4500,-40,12,250,4],sum:[4500,20,4,1047,4],ridge:[6000,-35,15,200,4]};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const fmt=(x,d=1)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+function pasch(P,Tk){const pd=P*7.5006*0.9*(293.15/Tk);return 365*pd/(Math.log(15*pd)-Math.log(Math.log(101)))/1000}
+function calc(s,m){
+ const Tk=s.temp+273.15,Ts=288.15-.0065*s.alt,P=101.325*Math.pow(Ts/288.15,5.2559),rho=P*1000/(287.05*Tk),rr=rho/1.225;
+ const hSL=4+3.3*Math.sqrt(s.wind+1),h=(4+3.3*Math.sqrt((s.wind+1)*rr))*(m.thermalFan?1.45:1),hRef=hSL*(m.thermalFan?1.45:1);
+ const A=m.thermalFan?.30:.12,rf=s.temp+.02*s.solar+90/(h*A),margin=90-rf;
+ const Tg=m.preHeater?Math.max(s.temp,-20):s.temp,q=.5*rho*s.wind*s.wind;
+ const drift=80.6*Math.abs(Tg-20)*(m.driftComp?.0125:1)+3*q*(m.adaptiveTrack?.4:1);
+ const unc=80.6*Math.abs(s.temp-20)+3*q,miss=drift*1e-6*s.range*1000,uncMiss=unc*1e-6*s.range*1000;
+ const mult=Math.max(1,Math.exp(.0166*(20-s.temp))),torque=.72*mult*(m.cableDOB?.4:1),gm=clamp(1-torque/2.3);
+ const V=pasch(P,Tk),Vsl=pasch(101.325,293.15),Veff=V*(m.hvHardening?1.76:1),iec=Vsl/V;
+ const th=clamp(margin/30),pt=clamp(1-miss/30),cb=gm,hv=clamp(Veff/Vsl),ad=m.adaptiveTrack?1:.6;
+ const ready=100*(.2*th+.3*pt+.15*cb+.15*hv+.2*ad);
+ return{P,rho,rr,Tsky:s.temp-30,k:.0242*Math.pow(Tk/273.15,.8),nu:1.35*Math.pow(Tk/273.15,1.7)/rr,q,h,hSL,hRef,rf,margin,drift,unc,miss,uncMiss,mult,torque,gm,V,Vsl,Veff,iec,ready,Tg,A,hv}
+}
+let ALL=()=>Object.fromEntries(Object.keys(MIT).map(k=>[k,1])),NONE=()=>Object.fromEntries(Object.keys(MIT).map(k=>[k,0]));
+let R=calc(S,MIT),tab='1',t2mode='summer';
+
+function badge(v,good,warn){return v>=good?['OPTIMAL','b-ok']:v>=warn?['CAUTION','b-warn']:['CRITICAL','b-bad']}
+function setB(id,[t,c]){const e=$('#'+id);e.textContent=t;e.className='bdg '+c}
+
+// ---------- build UI
+$('#sliders').innerHTML=SL.map(([k,l,a,b,st,u,c])=>`<div><div class="flex justify-between text-xs mb-1"><label class="text-slate-300 font-medium">${l}</label><span id="v-${k}" class="mono font-bold ${c}"></span></div><input id="s-${k}" data-k="${k}" type="range" min="${a}" max="${b}" step="${st}" value="${S[k]}"/></div>`).join('');
+$('#mits').innerHTML=Object.keys(MN).map(k=>`<label class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer"><div><div class="font-semibold text-slate-200 leading-tight">${MN[k][0]}</div><div class="text-[10px] text-slate-400 mt-0.5">${MN[k][1]}</div></div><input type="checkbox" data-mit="${k}" class="mt-0.5 h-4 w-4 accent-emerald-500 shrink-0" checked/></label>`).join('');
+const KP=[['Atmosphere (P / ρ)','atmo'],['Convection & RF Margin','th'],['Pointing Drift & Miss','dr'],['Cable Torque & Gimbal','cab'],['HV Paschen & IEC','hv'],['Mission Readiness','rd']];
+$('#kpis').innerHTML=KP.map(([l,k])=>`<div class="card p-3 ${k=='rd'?'border-cyan-500/40':''}"><div class="flex justify-between gap-1"><span class="kl">${l}</span><span id="b-${k}" class="bdg"></span></div><div id="k-${k}" class="mt-1.5"></div></div>`).join('');
+
+$$('.tb').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tp').forEach(p=>p.classList.add('hidden'));$('#t'+tab).classList.remove('hidden');$$('.tb').forEach(x=>x.classList.toggle('tab-on',x===b));render()});
+$$('.t2m').forEach(b=>b.onclick=()=>{t2mode=b.dataset.m;render()});
+$('#rail-btn').onclick=()=>$('#rail').classList.toggle('hidden');
+$('#m-un').onclick=()=>{Object.assign(MIT,NONE());sync()};
+$('#m-op').onclick=()=>{Object.assign(MIT,ALL());sync()};
+$$('[data-mit]').forEach(c=>c.onchange=()=>{MIT[c.dataset.mit]=c.checked?1:0;update()});
+$$('#sliders input').forEach(i=>i.oninput=()=>{S[i.dataset.k]=+i.value;update()});
+$$('.pre').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];['alt','temp','wind','solar','range'].forEach((k,i)=>{S[k]=p[i];$('#s-'+k).value=p[i]});$$('.pre').forEach(x=>x.style.borderColor=x===b?'#06b6d4':'');update()});
+$('#hr').oninput=()=>render();
+function sync(){$$('[data-mit]').forEach(c=>c.checked=!!MIT[c.dataset.mit]);update()}
+
+function update(){
+ R=calc(S,MIT);
+ const n=Object.values(MIT).reduce((a,b)=>a+b,0);
+ $('#m-op').style.cssText=n==6?'background:rgba(16,185,129,.2);color:#6ee7b7':'';$('#m-un').style.cssText=n==0?'background:rgba(244,63,94,.2);color:#fda4af':'';
+ $('#partial').classList.toggle('hidden',n==0||n==6);
+ SL.forEach(([k,,,,,u])=>$('#v-'+k).textContent=fmt(S[k],k=='wind'||k=='range'?1:0)+' '+u);
+ $('#a-sky').textContent=fmt(R.Tsky)+'°C';$('#a-k').textContent=fmt(R.k,4);$('#a-nu').textContent=fmt(R.nu,2);$('#a-q').textContent=fmt(R.q,0)+' Pa';
+ const big=(id,v,u,extra)=>$('#k-'+id).innerHTML=`<div class="flex items-baseline gap-1.5"><span class="text-lg font-bold mono text-white">${v}</span><span class="text-xs text-slate-400">${u}</span></div><div class="text-[11px] mono text-slate-400 mt-0.5">${extra}</div>`;
+ big('atmo',fmt(R.P),'kPa',`ρ: <b class="text-slate-200">${fmt(R.rho,2)}</b> kg/m³ • ${fmt((R.P/101.325-1)*100,0)}%`);setB('b-atmo',R.alt<1?['SEA','b-ok']:S.alt<1500?['NORMAL','b-ok']:['THIN AIR','b-warn']);
+ big('th',fmt(R.h),'W/m²K',`RF: <b class="text-slate-200">${fmt(R.rf)}</b>°C • ΔM: <b class="${R.margin>10?'text-emerald-400':'text-rose-400'}">${R.margin>=0?'+':''}${fmt(R.margin)} K</b>`);setB('b-th',badge(R.margin,15,5));
+ big('dr',fmt(R.drift,0),'µrad',`Miss @${fmt(S.range)}km: <b class="${R.miss<2?'text-emerald-400':'text-rose-400'}">${fmt(R.miss,2)} m</b>`);setB('b-dr',badge(30-R.miss,28,15));
+ big('cab',fmt(R.torque,2),'N·m',`×${fmt(R.mult*(MIT.cableDOB?.4:1),1)} • Gimbal margin <b class="${R.gm>.5?'text-emerald-400':'text-rose-400'}">${fmt(R.gm*100,0)}%</b>`);setB('b-cab',badge(R.gm,.6,.3));
+ big('hv',fmt(R.Veff),'kV',`Req clearance <b class="text-cyan-300">×${fmt(R.iec,2)}</b> • Vsl ${fmt(R.Vsl)}`);setB('b-hv',badge(R.Veff/R.Vsl,.95,.7));
+ const rd=R.ready,rc=rd>80?'emerald':rd>55?'amber':'rose';
+ $('#k-rd').innerHTML=`<div class="flex items-baseline gap-2"><span class="text-2xl font-extrabold mono text-${rc}-400">${fmt(rd,0)}%</span><span class="text-[10px] text-slate-400">${rd>80?'Full Combat Lock':rd>55?'Degraded Lock':'Mission Critical'}</span></div><div class="h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden"><div class="h-full bg-${rc}-400" style="width:${rd}%"></div></div>`;
+ setB('b-rd',badge(rd,80,55));
+ $('#eo-r').textContent=fmt(S.range)+' km';
+ $('#eo-u').textContent=`${fmt(R.unc,0)} µrad (${fmt(R.uncMiss,2)} m)`;$('#eo-a').textContent=`${fmt(R.drift,0)} µrad (${fmt(R.miss,2)} m)`;
+ render();
+}
+
+// ---------- charts
+function cv(id){const c=$('#'+id),r=c.parentElement.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+const COL=['#22d3ee','#f59e0b','#10b981','#f43f5e','#a78bfa','#94a3b8'];
+function chart(id,xs,ser,o={}){
+ const[g,W,H]=cv(id);if(W<5)return;g.clearRect(0,0,W,H);
+ const L=44,Rr=10,T=24,B=24,all=ser.flatMap(s=>s.y);let lo=o.min??Math.min(...all),hi=o.max??Math.max(...all);if(hi==lo)hi=lo+1;const pad=(hi-lo)*.08;if(o.min==null)lo-=pad;if(o.max==null)hi+=pad;
+ const x0=xs[0],x1=xs[xs.length-1],X=v=>L+(v-x0)/(x1-x0)*(W-L-Rr),Y=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+ g.font='10px JetBrains Mono';g.strokeStyle='#1e293b';g.fillStyle='#64748b';g.lineWidth=1;
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(W-Rr,y);g.stroke();g.textAlign='right';g.fillText(fmt(v,Math.abs(hi-lo)<5?1:0),L-4,y+3)}
+ g.textAlign='center';for(let i=0;i<=4;i++){const v=x0+(x1-x0)*i/4;g.fillText(fmt(v,x1-x0<10?1:0),X(v),H-8)}
+ if(o.vx!=null){g.strokeStyle='#f59e0b88';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(o.vx),T);g.lineTo(X(o.vx),H-B);g.stroke();g.setLineDash([])}
+ if(o.hl)o.hl.forEach(([v,c,l])=>{if(v<lo||v>hi)return;g.strokeStyle=c;g.setLineDash([5,3]);g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rr,Y(v));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign='right';g.fillText(l,W-Rr-2,Y(v)-3)});
+ ser.forEach((s,i)=>{g.strokeStyle=s.c||COL[i];g.lineWidth=1.8;g.beginPath();s.y.forEach((v,j)=>{const x=X(xs[j]),y=Y(v);j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+ let lx=L+4;g.textAlign='left';ser.forEach((s,i)=>{g.fillStyle=s.c||COL[i];g.fillRect(lx,8,10,3);g.fillStyle='#cbd5e1';g.fillText(s.n,lx+14,13);lx+=s.n.length*6.2+26});
+}
+
+// ---------- Tab 2 model
+const HRS=Array.from({length:97},(_,i)=>i/4);
+function day(mode,wind){
+ const sm=mode!='winter',mean=sm?12:-30,amp=sm?9:11,peak=sm?1047:260,rr=Math.pow(1-.0065*S.alt/288.15,4.2559)*288.15/(288.15-.0065*S.alt+ (mean-15)*0);
+ const rho=R.rr;const hb=(4+3.3*Math.sqrt((wind+1)*rho));
+ const out={amb:[],sky:[],nat:[],fan:[],gim:[],base:[],sol:[],rej:[],skin:[],f:[],pw:[]};
+ let Tn=mean,Tf=mean,Tg=mean,Tb=mean;
+ for(let d=0;d<4;d++)for(let i=0;i<96;i++){
+  const t=i/4,amb=mean+amp*Math.sin(2*Math.PI*(t-9)/24),G=peak*Math.max(0,Math.sin(Math.PI*(t-6)/12)),dt=.25;
+  const ssN=amb+.02*G+90/(hb*.12),f=clamp((Tf-45)/20),hf=hb*1.45*(1+.8*f),ssF=amb+.02*G+90/(hf*.30);
+  Tn+=(ssN-Tn)/.8*dt;Tf+=(ssF-Tf)/.8*dt;
+  const pre=MIT.preHeater&&mode=='winter'&&t>=6.8?1:0,ssG=amb+(MIT.preHeater?Math.max(0,-20-amb)*.8:0)+.02*G+pre*8;Tg+=(ssG-Tg)/1.2*dt;Tb+=(amb+.015*G+12-Tb)/2*dt;
+  if(d==3){out.amb.push(amb);out.sky.push(amb-30);out.nat.push(Tn);out.fan.push(Tf);out.gim.push(Tg);out.base.push(Tb);out.sol.push(.5*.6*G);out.rej.push(hf*.30*(Tf-amb));out.skin.push(hb*.12*(Tn-amb));out.f.push(f*100);out.pw.push(1000*.9*Math.pow(f,3)*rho*.02)}
+ }
+ out.amb.push(out.amb[0]);for(const k in out)if(out[k].length==96)out[k].push(out[k][0]);
+ return out;
+}
+function tel(d){
+ const i=Math.round($('#hr').value*4),h=$('#hr').value;$('#hr-v').textContent=String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round((h%1)*60)).padStart(2,'0');
+ const c=(l,v,col)=>`<div class="p-2 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-500 text-[10px]">${l}</div><div class="${col} font-bold">${v}</div></div>`;
+ $('#t2tel').innerHTML=c('AMBIENT / SKY',fmt(d.amb[i])+'°C / '+fmt(d.sky[i])+'°C','text-cyan-300')+c('RF AMP (NAT / FAN)',fmt(d.nat[i])+'°C / '+fmt(d.fan[i])+'°C','text-amber-300')+c('GIMBAL / BASE',fmt(d.gim[i])+'°C / '+fmt(d.base[i])+'°C','text-emerald-300')+c('SOLAR ABSORBED',fmt(d.sol[i],0)+' W','text-amber-400')+c('SINK / SKIN',fmt(d.rej[i],0)+' W / '+fmt(d.skin[i],0)+' W','text-slate-200')+c('PROP FAN',fmt(d.f[i],0)+'% ('+fmt(d.pw[i],1)+' mW)','text-emerald-400');
+ return +h;
+}
+function render(){
+ if(tab=='1')return;
+ if(tab=='2'){
+  $$('.t2m').forEach(b=>b.classList.toggle('seg-on',b.dataset.m==t2mode));
+  const mode=t2mode=='sens'?'summer':t2mode,d=day(mode,S.wind),h=tel(d),o={vx:h};
+  chart('c-a',HRS,[{n:'Ambient',y:d.amb},{n:'Sky',y:d.sky,c:'#64748b'},{n:'RF (fan)',y:d.fan},{n:'Gimbal',y:d.gim},{n:'Base',y:d.base}],o);
+  if(t2mode=='sens'){$('#t2b').textContent='RF Amplifier (natural) vs wind speed [°C]';chart('c-b',HRS,[0,4,8,16].map((w,i)=>({n:w+' m/s',y:day('summer',w).nat,c:COL[i]})),{vx:h,hl:[[90,'#f43f5e','90°C limit']]})}
+  else{$('#t2b').textContent='24-Hour Enclosure Heat Flow Balance [W]';chart('c-b',HRS,[{n:'Solar absorbed',y:d.sol},{n:'Sink rejection',y:d.rej},{n:'Skin loss',y:d.skin}],o)}
+  chart('c-c',HRS,[{n:'Natural',y:d.nat,c:'#f43f5e'},{n:'Prop fan',y:d.fan,c:'#10b981'}],{...o,hl:[[45,'#f59e0b','T_on'],[65,'#f43f5e','T_full']]});
+  chart('c-d',HRS,[{n:'Fan %',y:d.f},{n:'Power mW',y:d.pw,c:'#f59e0b'}],{...o,min:0});
+ }
+ if(tab=='3'){
+  const ts=Array.from({length:21},(_,i)=>5+i*.5),k=167,Lf=.04,Wf=.1;
+  const rth=t=>{const tm=t/1000,N=Math.floor(.1/(tm+.008)),m=Math.sqrt(2*R.h/(k*tm)),eta=Math.tanh(m*Lf)/(m*Lf);return 1/(R.h*(.01+N*2*Lf*Wf*eta))};
+  const rs=ts.map(rth);chart('c-fin',ts,[{n:'R_th [K/W]',y:rs}],{vx:11});
+  $('#fin-out').innerHTML=`Selected 11 mm fin: R_th = <b class="text-cyan-300">${fmt(rth(11),3)} K/W</b> @ h = ${fmt(R.h)} W/m²K • min R_th at ${ts[rs.indexOf(Math.min(...rs))]} mm`;
+  const tau=3600,Tinf=60,T0=S.temp,f=T=>(Tinf-T)/tau,dt=600,xs=[],ex=[],rk=[];let T=T0,e=0;
+  for(let i=0;i<=36;i++){const t=i*dt,x=T0+(Tinf-T0)*(1-Math.exp(-t/tau));xs.push(t/3600);ex.push(x);rk.push(T);e=Math.max(e,Math.abs(x-T));const k1=f(T),k2=f(T+dt*k1/2),k3=f(T+dt*k2/2),k4=f(T+dt*k3);T+=dt/6*(k1+2*k2+2*k3+k4)}
+  chart('c-rk',xs,[{n:'Exact',y:ex},{n:'RK4',y:rk,c:'#f59e0b'}]);
+  $('#rk-out').innerHTML=`Max |RK4 − exact| = <b class="text-emerald-400">${e.toExponential(2)} K</b> over 6 h (${e<1e-3?'PASS':'CHECK'})`;
+ }
+ if(tab=='4'){
+  const ts=Array.from({length:76},(_,i)=>-40+i);
+  chart('c-cab',ts,[{n:'Baseline',y:ts.map(t=>.72*Math.max(1,Math.exp(.0166*(20-t))))},{n:'Cold-flex + DOB',y:ts.map(t=>.72*Math.max(1,Math.exp(.0166*(20-t)))*.4),c:'#10b981'}],{vx:S.temp,hl:[[2.3,'#f43f5e','gimbal limit']],min:0});
+  const al=Array.from({length:61},(_,i)=>i*100),Vs=al.map(a=>{const P=101.325*Math.pow((288.15-.0065*a)/288.15,5.2559);return pasch(P,293.15)});
+  chart('c-pas',al,[{n:'Unhardened',y:Vs,c:'#f43f5e'},{n:'×1.76 hardened',y:Vs.map(v=>v*1.76),c:'#10b981'}],{vx:S.alt,hl:[[R.Vsl,'#f59e0b','sea-level V']],min:0});
+  $('#t4out').innerHTML=`Cable torque now: <b class="text-cyan-300">${fmt(R.torque,2)} N·m</b> (gimbal margin ${fmt(R.gm*100,0)}%) • Paschen at ${fmt(S.alt,0)} m: <b class="text-cyan-300">${fmt(R.V)} kV</b> → hardened ${fmt(R.V*1.76)} kV • Required clearance scale ×${fmt(R.iec,2)} vs sea level`;
+ }
+ if(tab=='5'){
+  const U=calc(S,NONE()),O=calc(S,ALL());
+  const rows=[['RF amplifier temp [°C]',U.rf,O.rf,1],['Thermal margin [K]',U.margin,O.margin,0],['Pointing drift [µrad]',U.drift,O.drift,1],['Miss distance [m]',U.miss,O.miss,1],['Cable torque [N·m]',U.torque,O.torque,1],['Gimbal margin [%]',U.gm*100,O.gm*100,0],['HV breakdown [kV]',U.Veff,O.Veff,0],['Mission readiness [%]',U.ready,O.ready,0]];
+  $('#score').innerHTML=`<tr class="text-slate-400 text-left"><th class="py-1.5">Metric</th><th>Unoptimized</th><th>Optimized</th><th>Δ</th></tr>`+rows.map(([n,a,b,lower])=>{const good=lower?b<a:b>a;return`<tr class="border-t border-slate-800"><td class="py-1.5">${n}</td><td class="text-rose-300">${fmt(a,2)}</td><td class="text-emerald-300">${fmt(b,2)}</td><td class="${good?'text-emerald-400':'text-slate-400'}">${b>=a?'+':''}${fmt(b-a,2)}</td></tr>`}).join('');
+ }
+}
+addEventListener('resize',()=>{render();rdraw()});
+
+// ---------- Tab 1 simulation
+let drones=[],hist=[],paused=false,nK=0,nB=0,tt=0,fx=[];
+const log=m=>{const l=$('#log');l.insertAdjacentHTML('beforeend','<div>'+m+'</div>');l.scrollTop=1e9};
+function launch(){for(let i=0;i<6;i++)drones.push({a:Math.random()*6.28,r:5+Math.random()*.8,v:.12+Math.random()*.1,id:'D'+(++nK+nB+i),on:1,h:[]});log('[WAVE] 6 hostile UAS detected.')}
+$('#launch').onclick=launch;$('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'Resume':'Pause'};
+$('#reset').onclick=()=>{drones=[];nK=nB=0;fx=[];$('#s-n').textContent=0;$('#s-b').textContent=0;log('[SYS] Arena reset.')};
+function rdraw(){
+ let[g,W,H]=cv('c-radar');if(W<5)return;const cx=W/2,cy=H/2,Rp=Math.min(W,H)/2-14,sc=Rp/5;
+ g.clearRect(0,0,W,H);g.strokeStyle='#1e293b';g.fillStyle='#475569';g.font='10px JetBrains Mono';
+ [1,2,3,4,5].forEach(k=>{g.beginPath();g.arc(cx,cy,k*sc,0,7);g.stroke();g.fillText(k+'km',cx+k*sc-24,cy-3)});
+ g.beginPath();g.moveTo(cx-Rp,cy);g.lineTo(cx+Rp,cy);g.moveTo(cx,cy-Rp);g.lineTo(cx,cy+Rp);g.stroke();
+ g.strokeStyle='#06b6d4';g.setLineDash([5,4]);g.beginPath();g.arc(cx,cy,3.5*sc,0,7);g.stroke();g.strokeStyle='#f43f5e';g.beginPath();g.arc(cx,cy,.45*sc,0,7);g.stroke();g.setLineDash([]);
+ const sw=tt*1.5;const gr=g.createConicGradient?g.createConicGradient(sw,cx,cy):null;if(gr){gr.addColorStop(0,'rgba(16,185,129,.3)');gr.addColorStop(.1,'rgba(16,185,129,0)');gr.addColorStop(1,'rgba(16,185,129,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,Rp,0,7);g.fill()}
+ g.fillStyle='#22d3ee';g.fillRect(cx-5,cy-5,10,10);
+ drones.forEach(d=>{if(!d.on)return;const x=cx+Math.cos(d.a)*d.r*sc,y=cy+Math.sin(d.a)*d.r*sc,eng=d.r<3.5;g.fillStyle=eng?'#f43f5e':'#f59e0b';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle='#94a3b8';g.fillText(d.id,x+6,y-4);
+  if(eng){g.strokeStyle='#22d3ee88';g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()}});
+ fx.forEach(f=>{g.strokeStyle=`rgba(16,185,129,${f.l})`;g.beginPath();g.arc(cx+Math.cos(f.a)*f.r*sc,cy+Math.sin(f.a)*f.r*sc,(1-f.l)*24,0,7);g.stroke()});
+ // range plot
+ const all=hist.slice(-1)[0];let[g2,W2,H2]=cv('c-rng');g2.clearRect(0,0,W2,H2);g2.font='10px JetBrains Mono';
+ const Y=r=>H2-12-r/6*(H2-20);g2.setLineDash([4,3]);[[3.5,'#06b6d4'],[.45,'#f43f5e']].forEach(([r,c])=>{g2.strokeStyle=c;g2.beginPath();g2.moveTo(30,Y(r));g2.lineTo(W2,Y(r));g2.stroke()});g2.setLineDash([]);g2.fillStyle='#64748b';g2.fillText('6',8,Y(6)+8);g2.fillText('0',8,Y(0));
+ drones.forEach((d,i)=>{if(d.h.length<2)return;g2.strokeStyle=d.on?COL[i%6]:'#334155';g2.beginPath();d.h.slice(-120).forEach((p,j,a)=>{const x=30+j/120*(W2-30),y=Y(p);j?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()});
+ gdraw();
+}
+function gdraw(){
+ const[g,W,H]=cv('c-gim');if(W<5)return;g.clearRect(0,0,W,H);const cx=W/2,cy=H/2,Rp=Math.min(W,H)/2-14,max=Math.max(6000,R.unc*1.1);
+ g.strokeStyle='#1e293b';g.fillStyle='#475569';g.font='10px JetBrains Mono';
+ [.25,.5,.75,1].forEach(k=>{g.beginPath();g.arc(cx,cy,Rp*k,0,7);g.stroke();g.fillText(fmt(max*k,0)+'µ',cx+Rp*k-34,cy-3)});
+ g.strokeStyle='#334155';g.beginPath();g.moveTo(cx-Rp,cy);g.lineTo(cx+Rp,cy);g.moveTo(cx,cy-Rp);g.lineTo(cx,cy+Rp);g.stroke();
+ const a=-.9+Math.sin(tt*.3)*.1,jit=()=>(Math.random()-.5)*Math.min(R.q*.4,40)*(MIT.adaptiveTrack?.4:1);
+ const p=(v,j)=>[cx+Math.cos(a)*v/max*Rp+j,cy+Math.sin(a)*v/max*Rp+j];
+ const[ux,uy]=p(R.unc,jit()),[ax,ay]=p(R.drift,jit());
+ g.strokeStyle='#f43f5e88';g.beginPath();g.moveTo(cx,cy);g.lineTo(ux,uy);g.stroke();g.fillStyle='#f43f5e';g.beginPath();g.arc(ux,uy,6,0,7);g.fill();
+ g.fillStyle='#10b981';g.beginPath();g.arc(ax,ay,5,0,7);g.fill();g.fillStyle='#e2e8f0';g.fillText('uncompensated',ux+9,uy);g.fillText('active',ax+9,ay+12);
+ g.strokeStyle='#22d3ee';g.beginPath();g.moveTo(cx-12,cy);g.lineTo(cx+12,cy);g.moveTo(cx,cy-12);g.lineTo(cx,cy+12);g.stroke();
+ const ok=R.miss<3;const p1=$('#eo-lock');
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(tab=='1'){if(!paused){tt+=dt;const pk=.15+.7*R.ready/100;
+  drones.forEach(d=>{if(!d.on)return;d.r-=d.v*dt*5;d.h.push(d.r);
+   if(d.r<3.5&&Math.random()<pk*dt*.9){d.on=0;nK++;$('#s-n').textContent=nK;fx.push({a:d.a,r:d.r,l:1});log(`[KILL] ${d.id} neutralised @ ${fmt(d.r,2)} km`)}
+   else if(d.r<.45){d.on=0;nB++;$('#s-b').textContent=nB;log(`[BREACH] ${d.id} reached asset!`)}});
+  fx.forEach(f=>f.l-=dt*1.2);fx=fx.filter(f=>f.l>0)}
+  rdraw()}
+ requestAnimationFrame(loop)}
+$$('.tb')[0].click();$$('.pre')[2].click();setTimeout(launch,300);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
